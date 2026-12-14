@@ -1,18 +1,23 @@
 
 services:
   terraria:
-    image: ghcr.io/beardedio/terraria:vanilla-latest
-    container_name: terraria-server
+    image: brammys/terraria:latest
     restart: unless-stopped
 
     ports:
-      - "127.0.0.1:7777:7777/tcp"
+      - "7777:7777/tcp"
 
     environment:
-      world: ${WORLD_FILE:-MeuMTENTAREMOSV5.wld}
+      TERRARIA_WORLD: "TENTAREMOSV5"
+      TERRARIA_MAXPLAYERS: "6"
+      TERRARIA_PORT: "7777"
+      TERRARIA_PASSWORD: "${SERVER_PASSWORD}"
+      TERRARIA_SECURE: "1"
+      TERRARIA_MOTD: "Bem-vindos servidor Tentaremos Club!"
 
     volumes:
-      - ../files/terraria:/config
+      - ../files/terraria:/worlds
+      - ../files/terraria-config:/configs
 
     tty: true
     stdin_open: true

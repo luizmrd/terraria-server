@@ -1,0 +1,5 @@
+world=/config/worlds/TENTAREMOSV5.wld
+maxplayers=6
+port=7777
+password=2122
+motd=Bem-vindo ao servidor do Tentaremos Club! 

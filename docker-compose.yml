@@ -1,0 +1,18 @@
+
+services:
+  terraria:
+    image: ghcr.io/beardedio/terraria:vanilla-latest
+    container_name: terraria-server
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:7777:7777/tcp"
+
+    environment:
+      world: ${WORLD_FILE:-MeuMTENTAREMOSV5.wld}
+
+    volumes:
+      - ../files/terraria:/config
+
+    tty: true
+    stdin_open: true

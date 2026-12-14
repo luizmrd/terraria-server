@@ -14,4 +14,3 @@ RUN curl -fsSL -o server.zip "https://terraria.org/api/download/pc-dedicated-ser
 
 COPY serverconfig.txt /terraria-server/serverconfig.txt
 EXPOSE 7777
-CMD ["mono", "--server", "TerrariaServer.exe", "-config", "serverconfig.txt"]

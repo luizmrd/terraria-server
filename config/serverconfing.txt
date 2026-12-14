@@ -1,5 +1,8 @@
-world=/config/worlds/TENTAREMOSV5.wld
+world=/worlds/TENTAREMOSV5.wld
+worldpath=/worlds
+worldname=TENTAREMOSV5
+autocreate=2
 maxplayers=6
 port=7777
-password=2122
-motd=Bem-vindo ao servidor do Tentaremos Club! 
+secure=1
+motd=Bem-vindos ao servidor Tentaremos Club!

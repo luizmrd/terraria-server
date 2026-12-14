@@ -1,23 +1,12 @@
-
 services:
   terraria:
-    image: brammys/terraria:latest
+    build: .
     restart: unless-stopped
-
+    stop_grace_period: 30s
     ports:
       - "7777:7777/tcp"
-
-    environment:
-      TERRARIA_WORLD: "TENTAREMOSV5"
-      TERRARIA_MAXPLAYERS: "6"
-      TERRARIA_PORT: "7777"
-      TERRARIA_PASSWORD: "${SERVER_PASSWORD}"
-      TERRARIA_SECURE: "1"
-      TERRARIA_MOTD: "Bem-vindos servidor Tentaremos Club!"
-
+    command: ["mono", "--server", "TerrariaServer.exe", "-config", "serverconfig.txt", "-password", "${SERVER_PASSWORD}"]
     volumes:
       - ../files/terraria:/worlds
-      - ../files/terraria-config:/configs
-
     tty: true
     stdin_open: true

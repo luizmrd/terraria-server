@@ -6,11 +6,24 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /terraria-server
+
 RUN curl -fsSL -o server.zip "https://terraria.org/api/download/pc-dedicated-server/terraria-server-${TERRARIA_VERSION}.zip" \
  && unzip server.zip && rm server.zip \
  && mv ${TERRARIA_VERSION}/Linux/* . \
  && rm -rf ${TERRARIA_VERSION} \
  && rm -f System*.dll mscorlib.dll Mono.Posix.dll
 
-COPY serverconfig.txt /terraria-server/serverconfig.txt
+ 
+RUN printf '%s\n' \
+  'world=/worlds/TENTAREMOSV5.wld' \
+  'worldpath=/worlds' \
+  'worldname=TENTAREMOSV5' \
+  'autocreate=2' \
+  'maxplayers=6' \
+  'port=7777' \
+  'secure=1' \
+  'motd= Bem-vindos 
+  ao servidor Tentaremos Club!' \
+  > /terraria-server/serverconfig.txt
+
 EXPOSE 7777

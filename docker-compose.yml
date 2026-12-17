@@ -1,12 +1,25 @@
+
 services:
   terraria:
     build: .
     restart: unless-stopped
     stop_grace_period: 30s
+
     ports:
       - "7777:7777/tcp"
-    command: ["mono", "--server", "TerrariaServer.exe", "-config", "serverconfig.txt", "-password", "${SERVER_PASSWORD}"]
+
+    command:
+      - mono
+      - --server
+      - TerrariaServer.exe
+      - -nogns
+      - -config
+      - /terraria-server/serverconfig.txt
+      - -password
+      - ${SERVER_PASSWORD}
+
     volumes:
       - ../files/terraria:/worlds
+
     tty: true
     stdin_open: true

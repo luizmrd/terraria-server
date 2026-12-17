@@ -31,4 +31,4 @@ RUN mkdir -p /worlds && \
 
 EXPOSE 7777
 
-CMD ["mono", "TerrariaServer.exe", "-config", "/terraria-server/serverconfig.txt"]
+CMD ["mono", "TerrariaServer.exe", "-nogns", "-config", "/terraria-server/serverconfig.txt"]

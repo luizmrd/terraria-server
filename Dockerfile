@@ -1,7 +1,7 @@
 
 FROM debian:bookworm-slim
 
-ARG TERRARIA_VERSION=1452
+ARG TERRARIA_VERSION=1462
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     mono-complete curl unzip ca-certificates \

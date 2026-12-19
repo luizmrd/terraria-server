@@ -34,7 +34,7 @@ COPY entrypoint.sh /entrypoint.sh
 COPY --from=builder /out/terraria-panel /usr/local/bin/terraria-panel
 RUN chmod +x /entrypoint.sh /usr/local/bin/terraria-panel
 
-EXPOSE 7777 8080
+EXPOSE 7777 7776
 
 ENTRYPOINT ["/entrypoint.sh"]
 CMD ["/usr/local/bin/terraria-panel"]

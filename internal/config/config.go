@@ -19,7 +19,7 @@ type Config struct {
 
 func Load() Config {
 	return Config{
-		PanelPort:      getEnv("PANEL_PORT", "8080"),
+		PanelPort:      getEnv("PANEL_PORT", "7776"),
 		PanelPassword:  os.Getenv("PANEL_PASSWORD"),
 		ServerPassword: os.Getenv("SERVER_PASSWORD"),
 		TerrariaDir:    getEnv("TERRARIA_DIR", "/terraria-server"),

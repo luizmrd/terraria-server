@@ -6,13 +6,15 @@ services:
 
     ports:
       - "7777:7777/tcp"
-      - "8080:8080/tcp"
+
+    expose:
+      - "7776"
 
     environment:
       SERVER_PASSWORD: ${SERVER_PASSWORD}
       PANEL_PASSWORD: ${PANEL_PASSWORD}
       IDLE_TIMEOUT: ${IDLE_TIMEOUT:-5m}
-      PANEL_PORT: ${PANEL_PORT:-8080}
+      PANEL_PORT: ${PANEL_PORT:-7776}
       AUTO_START: ${AUTO_START:-false}
 
     volumes:

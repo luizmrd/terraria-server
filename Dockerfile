@@ -22,7 +22,6 @@ RUN mkdir -p /worlds && \
     'world=/worlds/TENTAREMOSV5.wld' \
     'worldpath=/worlds' \
     'worldname=TENTAREMOSV5' \
-    'autocreate=2' \
     'maxplayers=6' \
     'port=7777' \
     'secure=1' \

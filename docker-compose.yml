@@ -1,22 +1,19 @@
-
 services:
   terraria:
     build: .
     restart: unless-stopped
-    stop_grace_period: 30s
+    stop_grace_period: 60s
 
     ports:
       - "7777:7777/tcp"
+      - "8080:8080/tcp"
 
-    command:
-      - mono
-      - --server
-      - TerrariaServer.exe
-      - -nogns
-      - -config
-      - /terraria-server/serverconfig.txt
-      - -password
-      - ${SERVER_PASSWORD}
+    environment:
+      SERVER_PASSWORD: ${SERVER_PASSWORD}
+      PANEL_PASSWORD: ${PANEL_PASSWORD}
+      IDLE_TIMEOUT: ${IDLE_TIMEOUT:-5m}
+      PANEL_PORT: ${PANEL_PORT:-8080}
+      AUTO_START: ${AUTO_START:-false}
 
     volumes:
       - terraria_worlds:/worlds

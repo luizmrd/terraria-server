@@ -17,16 +17,9 @@ RUN curl -fsSL -o server.zip \
     && rm -rf ${TERRARIA_VERSION} \
     && rm -f System*.dll mscorlib.dll Mono.Posix.dll
 
-RUN mkdir -p /worlds && \
-    printf '%s\n' \
-    'world=/worlds/TENTAREMOSV5.wld' \
-    'worldpath=/worlds' \
-    'worldname=TENTAREMOSV5' \
-    'maxplayers=6' \
-    'port=7777' \
-    'secure=1' \
-    'motd=Bem-vindos ao servidor Tentaremos Club!' \
-    > /terraria-server/serverconfig.txt
+RUN mkdir -p /worlds
+
+COPY config/serverconfig.txt /terraria-server/serverconfig.txt
 
 EXPOSE 7777
 

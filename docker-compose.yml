@@ -20,6 +20,12 @@ services:
     volumes:
       - terraria_worlds:/worlds
 
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 2G
+
     tty: true
     stdin_open: true
 

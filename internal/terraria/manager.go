@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/luizmrd/terraria-server/internal/config"
+	"github.com/luizmrd/terraria-server/internal/metrics"
 )
 
 type State string
@@ -36,14 +37,15 @@ type LogEntry struct {
 }
 
 type Status struct {
-	State                State      `json:"state"`
-	Players              []string   `json:"players"`
-	PlayerCount          int        `json:"player_count"`
-	IdleShutdownInSec    *int       `json:"idle_shutdown_in_sec"`
-	IdleTimeoutSec       int        `json:"idle_timeout_sec"`
-	StartedAt            *time.Time `json:"started_at,omitempty"`
-	UptimeSec            int        `json:"uptime_sec"`
-	LastMessage          string     `json:"last_message,omitempty"`
+	State             State            `json:"state"`
+	Players           []string         `json:"players"`
+	PlayerCount       int              `json:"player_count"`
+	IdleShutdownInSec *int             `json:"idle_shutdown_in_sec"`
+	IdleTimeoutSec    int              `json:"idle_timeout_sec"`
+	StartedAt         *time.Time       `json:"started_at,omitempty"`
+	UptimeSec         int              `json:"uptime_sec"`
+	LastMessage       string           `json:"last_message,omitempty"`
+	Resources         metrics.Snapshot `json:"resources"`
 }
 
 type StreamEvent struct {
@@ -67,7 +69,8 @@ type Manager struct {
 	lastMessage string
 	logs        []LogEntry
 
-	idle IdleTimer
+	idle    IdleTimer
+	metrics *metrics.Collector
 
 	subMu       sync.Mutex
 	subscribers map[chan StreamEvent]struct{}
@@ -80,6 +83,7 @@ func NewManager(cfg config.Config) *Manager {
 		players:     make(map[string]struct{}),
 		logs:        make([]LogEntry, 0, maxLogLines),
 		subscribers: make(map[chan StreamEvent]struct{}),
+		metrics:     metrics.NewCollector(),
 	}
 }
 
@@ -113,6 +117,7 @@ func (m *Manager) statusLocked() Status {
 		StartedAt:         m.startedAt,
 		UptimeSec:         uptime,
 		LastMessage:       m.lastMessage,
+		Resources:         m.metrics.Sample(),
 	}
 }
 

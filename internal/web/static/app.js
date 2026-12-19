@@ -20,6 +20,12 @@
   const idleTimerEl = document.getElementById("idle-timer");
   const idleDescEl = document.getElementById("idle-desc");
   const uptimeEl = document.getElementById("uptime");
+  const memPercentEl = document.getElementById("mem-percent");
+  const memBarEl = document.getElementById("mem-bar");
+  const memDetailEl = document.getElementById("mem-detail");
+  const cpuPercentEl = document.getElementById("cpu-percent");
+  const cpuBarEl = document.getElementById("cpu-bar");
+  const cpuDetailEl = document.getElementById("cpu-detail");
   const logsContainer = document.getElementById("logs-container");
   const autoScrollCheckbox = document.getElementById("autoscroll-checkbox");
 
@@ -47,6 +53,29 @@
     const m = Math.floor((sec % 3600) / 60);
     const s = sec % 60;
     return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+  }
+
+  function formatBytes(bytes) {
+    const value = Number(bytes) || 0;
+    const GB = 1024 * 1024 * 1024;
+    const MB = 1024 * 1024;
+    if (value >= GB) {
+      return `${(value / GB).toFixed(2).replace(".", ",")} GB`;
+    }
+    return `${Math.round(value / MB)} MB`;
+  }
+
+  function applyBarLevel(el, percent) {
+    const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
+    el.style.width = `${clamped.toFixed(1)}%`;
+    el.classList.remove("fill-ok", "fill-warn", "fill-crit");
+    if (clamped >= 90) {
+      el.classList.add("fill-crit");
+    } else if (clamped >= 70) {
+      el.classList.add("fill-warn");
+    } else {
+      el.classList.add("fill-ok");
+    }
   }
 
   function showLogin(message = "") {
@@ -151,6 +180,26 @@
     }
 
     uptimeEl.textContent = formatHHMMSS(status.uptime_sec || 0);
+
+    const res = status.resources;
+    if (res) {
+      const memPct = Number(res.mem_percent) || 0;
+      const cpuPct = Number(res.cpu_percent) || 0;
+      const memUsed = Number(res.mem_used_bytes) || 0;
+      const memLimit = Number(res.mem_limit_bytes) || 0;
+      const cpuUsed = Number(res.cpu_used_cores) || 0;
+      const cpuLimit = Number(res.cpu_limit_cores) || 1;
+
+      memPercentEl.textContent = `${memPct.toFixed(1).replace(".", ",")}%`;
+      applyBarLevel(memBarEl, memPct);
+      memDetailEl.textContent = memLimit > 0
+        ? `${formatBytes(memUsed)} / ${formatBytes(memLimit)}`
+        : `${formatBytes(memUsed)}`;
+
+      cpuPercentEl.textContent = `${cpuPct.toFixed(1).replace(".", ",")}%`;
+      applyBarLevel(cpuBarEl, cpuPct);
+      cpuDetailEl.textContent = `${cpuUsed.toFixed(2)} / ${cpuLimit.toFixed(2)} vCPU`;
+    }
   }
 
   function disconnectEvents() {

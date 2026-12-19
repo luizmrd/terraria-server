@@ -69,6 +69,26 @@
         </div>
       </section>
 
+      <section class="grid grid-resources">
+        <div class="card stat-card">
+          <span class="stat-label">Uso de RAM</span>
+          <strong id="mem-percent" class="stat-value">0%</strong>
+          <div class="progress-track" aria-hidden="true">
+            <div id="mem-bar" class="progress-fill fill-ok" style="width: 0%"></div>
+          </div>
+          <p id="mem-detail" class="muted stat-note">0 MB / 2,0 GB</p>
+        </div>
+
+        <div class="card stat-card">
+          <span class="stat-label">Uso de vCPU</span>
+          <strong id="cpu-percent" class="stat-value">0%</strong>
+          <div class="progress-track" aria-hidden="true">
+            <div id="cpu-bar" class="progress-fill fill-ok" style="width: 0%"></div>
+          </div>
+          <p id="cpu-detail" class="muted stat-note">0.00 / 1.00 vCPU</p>
+        </div>
+      </section>
+
       <section class="card logs-card">
         <div class="logs-header">
           <h2>Console / Logs</h2>

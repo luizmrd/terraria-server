@@ -1,3 +1,12 @@
+FROM golang:1.23-bookworm AS builder
+
+WORKDIR /src
+
+COPY go.mod ./
+COPY cmd ./cmd
+COPY internal ./internal
+
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/terraria-panel ./cmd/panel
 
 FROM debian:bookworm-slim
 
@@ -22,9 +31,10 @@ RUN mkdir -p /worlds /seed-worlds
 COPY config/serverconfig.txt /terraria-server/serverconfig.txt
 COPY worlds/ /seed-worlds/
 COPY entrypoint.sh /entrypoint.sh
-RUN chmod +x /entrypoint.sh
+COPY --from=builder /out/terraria-panel /usr/local/bin/terraria-panel
+RUN chmod +x /entrypoint.sh /usr/local/bin/terraria-panel
 
-EXPOSE 7777
+EXPOSE 7777 7776
 
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["mono", "TerrariaServer.exe", "-nogns", "-config", "/terraria-server/serverconfig.txt"]
+CMD ["/usr/local/bin/terraria-panel"]

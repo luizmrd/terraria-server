@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Terraria Server — Painel de Controle</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Terraria Server</h1>
+        <p class="subtitle">Tentaremos Club · TENTAREMOSV5</p>
+      </div>
+      <div class="header-actions">
+        <span id="status-badge" class="badge badge-stopped">Parado</span>
+        <button id="logout-btn" class="btn btn-ghost hidden" type="button">Sair</button>
+      </div>
+    </header>
+
+    <section id="login-view" class="card login-card hidden">
+      <h2>Acesso ao painel</h2>
+      <p class="muted">Digite a senha para iniciar, parar e acompanhar o servidor.</p>
+      <form id="login-form" class="login-form">
+        <input
+          id="password-input"
+          type="password"
+          placeholder="Senha do painel"
+          autocomplete="current-password"
+          required
+        >
+        <button id="login-btn" class="btn btn-primary" type="submit">Entrar</button>
+      </form>
+      <p id="login-error" class="error-text hidden"></p>
+    </section>
+
+    <main id="dashboard-view" class="hidden">
+      <section class="controls card">
+        <div class="controls-info">
+          <div id="last-message" class="status-message">Carregando status...</div>
+          <div id="connection-indicator" class="connection-text">Conectando...</div>
+        </div>
+        <div class="controls-buttons">
+          <button id="start-btn" class="btn btn-primary" type="button">Iniciar Servidor</button>
+          <button id="stop-btn" class="btn btn-danger" type="button">Salvar e Desligar</button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="card stat-card">
+          <span class="stat-label">Jogadores Online</span>
+          <strong id="player-count" class="stat-value">0</strong>
+          <ul id="player-list" class="player-list">
+            <li class="muted">Nenhum jogador online</li>
+          </ul>
+        </div>
+
+        <div class="card stat-card">
+          <span class="stat-label">Auto-shutdown</span>
+          <strong id="idle-timer" class="stat-value">Inativo</strong>
+          <p id="idle-desc" class="muted stat-note">Desliga após 5 min sem jogadores.</p>
+        </div>
+
+        <div class="card stat-card">
+          <span class="stat-label">Uptime</span>
+          <strong id="uptime" class="stat-value">00:00:00</strong>
+          <p class="muted stat-note">Tempo ligado na sessão atual.</p>
+        </div>
+      </section>
+
+      <section class="card logs-card">
+        <div class="logs-header">
+          <h2>Console / Logs</h2>
+          <label class="autoscroll-toggle">
+            <input id="autoscroll-checkbox" type="checkbox" checked>
+            Auto-scroll
+          </label>
+        </div>
+        <div id="logs-container" class="logs-container" aria-live="polite"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

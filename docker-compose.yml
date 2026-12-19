@@ -19,7 +19,10 @@ services:
       - ${SERVER_PASSWORD}
 
     volumes:
-      - ./worlds:/worlds
+      - terraria_worlds:/worlds
 
     tty: true
     stdin_open: true
+
+volumes:
+  terraria_worlds:

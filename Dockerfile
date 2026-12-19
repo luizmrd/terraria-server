@@ -17,10 +17,14 @@ RUN curl -fsSL -o server.zip \
     && rm -rf ${TERRARIA_VERSION} \
     && rm -f System*.dll mscorlib.dll Mono.Posix.dll
 
-RUN mkdir -p /worlds
+RUN mkdir -p /worlds /seed-worlds
 
 COPY config/serverconfig.txt /terraria-server/serverconfig.txt
+COPY worlds/ /seed-worlds/
+COPY entrypoint.sh /entrypoint.sh
+RUN chmod +x /entrypoint.sh
 
 EXPOSE 7777
 
+ENTRYPOINT ["/entrypoint.sh"]
 CMD ["mono", "TerrariaServer.exe", "-nogns", "-config", "/terraria-server/serverconfig.txt"]

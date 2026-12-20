@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/luizmrd/terraria-server/internal/config"
+	"github.com/luizmrd/terraria-server/internal/deaths"
 	"github.com/luizmrd/terraria-server/internal/metrics"
 )
 
@@ -46,6 +47,7 @@ type Status struct {
 	UptimeSec         int              `json:"uptime_sec"`
 	LastMessage       string           `json:"last_message,omitempty"`
 	Resources         metrics.Snapshot `json:"resources"`
+	Deaths            deaths.Summary   `json:"deaths"`
 }
 
 type StreamEvent struct {
@@ -71,6 +73,7 @@ type Manager struct {
 
 	idle    IdleTimer
 	metrics *metrics.Collector
+	deaths  *deaths.Tracker
 
 	subMu       sync.Mutex
 	subscribers map[chan StreamEvent]struct{}
@@ -84,6 +87,7 @@ func NewManager(cfg config.Config) *Manager {
 		logs:        make([]LogEntry, 0, maxLogLines),
 		subscribers: make(map[chan StreamEvent]struct{}),
 		metrics:     metrics.NewCollector(),
+		deaths:      deaths.NewTracker(cfg.DeathsFile, cfg.Timezone),
 	}
 }
 
@@ -118,6 +122,7 @@ func (m *Manager) statusLocked() Status {
 		UptimeSec:         uptime,
 		LastMessage:       m.lastMessage,
 		Resources:         m.metrics.Sample(),
+		Deaths:            m.deaths.Summary(),
 	}
 }
 
@@ -350,6 +355,8 @@ func (m *Manager) readOutput(r io.Reader) {
 			m.handlePlayerJoined(ev.Player)
 		case EventPlayerLeft:
 			m.handlePlayerLeft(ev.Player)
+		default:
+			m.checkPlayerDeath(ev.Clean)
 		}
 	}
 }
@@ -392,6 +399,26 @@ func (m *Manager) handlePlayerLeft(name string) {
 		m.scheduleIdleShutdown()
 	}
 	m.broadcastStatus()
+}
+
+func (m *Manager) checkPlayerDeath(clean string) {
+	m.mu.Lock()
+	if m.state != StateRunning || len(m.players) == 0 {
+		m.mu.Unlock()
+		return
+	}
+	player, ok := ParseDeath(clean, m.players)
+	m.mu.Unlock()
+
+	if !ok {
+		return
+	}
+
+	canonical, count := m.deaths.RecordDeath(player)
+	if canonical != "" {
+		log.Printf("[deaths] %s (%s) morreu (total hoje: %d)", canonical, player, count)
+		m.broadcastStatus()
+	}
 }
 
 func (m *Manager) scheduleIdleShutdown() {

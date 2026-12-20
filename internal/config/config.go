@@ -12,6 +12,8 @@ type Config struct {
 	ServerPassword string
 	TerrariaDir    string
 	TerrariaConfig string
+	DeathsFile     string
+	Timezone       string
 	IdleTimeout    time.Duration
 	StopTimeout    time.Duration
 	AutoStart      bool
@@ -24,6 +26,8 @@ func Load() Config {
 		ServerPassword: os.Getenv("SERVER_PASSWORD"),
 		TerrariaDir:    getEnv("TERRARIA_DIR", "/terraria-server"),
 		TerrariaConfig: getEnv("TERRARIA_CONFIG", "/terraria-server/serverconfig.txt"),
+		DeathsFile:     getEnv("DEATHS_FILE", "/worlds/deaths.json"),
+		Timezone:       getEnv("PANEL_TIMEZONE", getEnv("TZ", "America/Sao_Paulo")),
 		IdleTimeout:    getDuration("IDLE_TIMEOUT", 5*time.Minute),
 		StopTimeout:    getDuration("STOP_TIMEOUT", 45*time.Second),
 		AutoStart:      getBool("AUTO_START", false),

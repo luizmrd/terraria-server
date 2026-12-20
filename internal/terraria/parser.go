@@ -17,6 +17,7 @@ const (
 	EventServerStarted
 	EventPlayerJoined
 	EventPlayerLeft
+	EventPlayerDied
 )
 
 type ParsedEvent struct {
@@ -64,4 +65,137 @@ func ParseLine(raw string) ParsedEvent {
 	}
 
 	return ParsedEvent{Kind: EventNone, Clean: clean}
+}
+
+var nonDeathPrefixes = []string{
+	"has joined.",
+	"has left.",
+	"is connecting",
+	"was booted",
+	"has arrived",
+	"wants to settle",
+	"has awoken",
+	"has been defeated",
+}
+
+var deathPhraseMarkers = []string{
+	"was slain",
+	"was eviscerated",
+	"was murdered",
+	"face was torn off",
+	"entrails were ripped out",
+	"was destroyed",
+	"skull was crushed",
+	"got massacred",
+	"got impaled",
+	"was torn in half",
+	"was decapitated",
+	"arms get torn off",
+	"innards become outards",
+	"brutally dissected",
+	"extremities were detached",
+	"body was mangled",
+	"vital organs were ruptured",
+	"pile of flesh",
+	"was removed from",
+	"snapped in half",
+	"cut down the middle",
+	"was chopped up",
+	"plead for death",
+	"meat was ripped off",
+	"flailing about",
+	"head removed",
+	"fell to their death",
+	"didn't bounce",
+	"victim of gravity",
+	"faceplanted",
+	"small crater",
+	"forgot to breathe",
+	"sleeping with the fishes",
+	"drowned",
+	"shark food",
+	"got melted",
+	"was incinerated",
+	"swim in lava",
+	"play in magma",
+	"put the fire out",
+	"burned alive",
+	"find the antidote",
+	"couldn't breathe",
+	"suffocated",
+	"take the heat",
+	"was licked",
+	"blown up",
+	"didn't materialize",
+	"legs appeared",
+	"became a statue",
+	"was shattered",
+	"starved to death",
+	"was killed",
+	"was squished",
+	"was crushed",
+	"was electrocuted",
+	"was stung",
+	"was poked",
+	"exploded",
+	"was obliterated",
+	"was vaporized",
+	"was eaten",
+	"was devoured",
+	"was flattened",
+	"was pulverized",
+	"was torn apart",
+	"was burned",
+	"was frozen",
+	"was poisoned",
+	"was cursed",
+	"was hexed",
+	"was smited",
+	"was struck",
+	"was bitten",
+	"was mauled",
+	"was trampled",
+	"died.",
+}
+
+// ParseDeath checks whether a cleaned Terraria log line is a death message for a currently online player.
+func ParseDeath(clean string, onlinePlayers map[string]struct{}) (string, bool) {
+	if clean == "" || strings.HasPrefix(clean, "<") || len(onlinePlayers) == 0 {
+		return "", false
+	}
+
+	var matchedPlayer string
+	var rest string
+
+	for name := range onlinePlayers {
+		if name == "" || len(name) <= len(matchedPlayer) {
+			continue
+		}
+		if strings.HasPrefix(clean, name+"'s ") {
+			matchedPlayer = name
+			rest = strings.TrimSpace(clean[len(name)+3:])
+		} else if strings.HasPrefix(clean, name+" ") {
+			matchedPlayer = name
+			rest = strings.TrimSpace(clean[len(name)+1:])
+		}
+	}
+
+	if matchedPlayer == "" || rest == "" {
+		return "", false
+	}
+
+	lowerRest := strings.ToLower(rest)
+	for _, prefix := range nonDeathPrefixes {
+		if strings.HasPrefix(lowerRest, prefix) {
+			return "", false
+		}
+	}
+
+	for _, marker := range deathPhraseMarkers {
+		if strings.Contains(lowerRest, marker) {
+			return matchedPlayer, true
+		}
+	}
+
+	return "", false
 }

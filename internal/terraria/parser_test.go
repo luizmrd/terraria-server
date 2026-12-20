@@ -108,3 +108,70 @@ func TestParseLine(t *testing.T) {
 		})
 	}
 }
+
+func TestParseDeath(t *testing.T) {
+	online := map[string]struct{}{
+		"LuizSemPcGamer": {},
+		"Khaus":          {},
+		"EnivioBR":       {},
+	}
+
+	tests := []struct {
+		name       string
+		line       string
+		wantPlayer string
+		wantOK     bool
+	}{
+		{
+			name:       "slain by mob",
+			line:       "LuizSemPcGamer was slain by Green Slime.",
+			wantPlayer: "LuizSemPcGamer",
+			wantOK:     true,
+		},
+		{
+			name:       "possessive death message",
+			line:       "Khaus's skull was crushed by Boulder.",
+			wantPlayer: "Khaus",
+			wantOK:     true,
+		},
+		{
+			name:       "fall damage",
+			line:       "EnivioBR fell to their death.",
+			wantPlayer: "EnivioBR",
+			wantOK:     true,
+		},
+		{
+			name:       "lava death",
+			line:       "Khaus tried to swim in lava.",
+			wantPlayer: "Khaus",
+			wantOK:     true,
+		},
+		{
+			name:   "npc death ignored",
+			line:   "Andrew the Guide was slain...",
+			wantOK: false,
+		},
+		{
+			name:   "chat spoof ignored",
+			line:   "<Khaus> LuizSemPcGamer was slain by Green Slime.",
+			wantOK: false,
+		},
+		{
+			name:   "join message ignored",
+			line:   "LuizSemPcGamer has joined.",
+			wantOK: false,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			player, ok := ParseDeath(tc.line, online)
+			if ok != tc.wantOK {
+				t.Fatalf("ParseDeath(%q) ok = %v, want %v", tc.line, ok, tc.wantOK)
+			}
+			if player != tc.wantPlayer {
+				t.Fatalf("ParseDeath(%q) player = %q, want %q", tc.line, player, tc.wantPlayer)
+			}
+		})
+	}
+}

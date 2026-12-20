@@ -26,6 +26,9 @@
   const cpuPercentEl = document.getElementById("cpu-percent");
   const cpuBarEl = document.getElementById("cpu-bar");
   const cpuDetailEl = document.getElementById("cpu-detail");
+  const deathsDateEl = document.getElementById("deaths-date");
+  const deathsTotalEl = document.getElementById("deaths-total");
+  const deathsListEl = document.getElementById("deaths-list");
   const logsContainer = document.getElementById("logs-container");
   const autoScrollCheckbox = document.getElementById("autoscroll-checkbox");
 
@@ -63,6 +66,13 @@
       return `${(value / GB).toFixed(2).replace(".", ",")} GB`;
     }
     return `${Math.round(value / MB)} MB`;
+  }
+
+  function formatDateBR(isoDate) {
+    if (!isoDate || typeof isoDate !== "string") return "Hoje";
+    const parts = isoDate.split("-");
+    if (parts.length !== 3) return isoDate;
+    return `${parts[2]}/${parts[1]}/${parts[0]}`;
   }
 
   function applyBarLevel(el, percent) {
@@ -199,6 +209,32 @@
       cpuPercentEl.textContent = `${cpuPct.toFixed(1).replace(".", ",")}%`;
       applyBarLevel(cpuBarEl, cpuPct);
       cpuDetailEl.textContent = `${cpuUsed.toFixed(2)} / ${cpuLimit.toFixed(2)} vCPU`;
+    }
+
+    const deaths = status.deaths;
+    if (deaths) {
+      deathsDateEl.textContent = `Placar de ${formatDateBR(deaths.date)}`;
+      deathsTotalEl.textContent = `Total: ${Number(deaths.total) || 0}`;
+
+      const list = Array.isArray(deaths.players) ? deaths.players : [];
+      deathsListEl.innerHTML = "";
+      for (const entry of list) {
+        const count = Number(entry.deaths) || 0;
+        const card = document.createElement("div");
+        card.className = count > 0 ? "death-item has-deaths" : "death-item";
+
+        const nameEl = document.createElement("span");
+        nameEl.className = "death-name";
+        nameEl.textContent = entry.name || "";
+
+        const countEl = document.createElement("span");
+        countEl.className = "death-count";
+        countEl.textContent = String(count);
+
+        card.appendChild(nameEl);
+        card.appendChild(countEl);
+        deathsListEl.appendChild(card);
+      }
     }
   }
 
